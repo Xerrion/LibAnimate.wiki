@@ -1,4 +1,4 @@
-﻿# API Reference
+# API Reference
 
 All methods are called on the library instance obtained via LibStub:
 
@@ -11,7 +11,7 @@ local LibAnimate = LibStub("LibAnimate")
 ## Animate
 
 ```lua
-LibAnimate:Animate(frame, animationName, options?) â†’ boolean
+LibAnimate:Animate(frame, animationName, options?) → boolean
 ```
 
 Plays a registered animation on a frame.
@@ -20,9 +20,9 @@ Plays a registered animation on a frame.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `frame` | `Frame` | âœ… | The WoW frame to animate |
-| `animationName` | `string` | âœ… | Name of a registered animation (e.g. `"fadeInUp"`) |
-| `options` | `table` | âŒ | Animation options (see below) |
+| `frame` | `Frame` | ✅ | The WoW frame to animate |
+| `animationName` | `string` | ✅ | Name of a registered animation (e.g. `"fadeInUp"`) |
+| `options` | `table` | ❌ | Animation options (see below) |
 
 ### Options Table
 
@@ -40,7 +40,7 @@ Plays a registered animation on a frame.
 
 - If the frame is already animating, the current animation is **stopped and restored** before the new one starts.
 - **Entrance** animations move the frame from an offset to its current anchor position.
-- **Exit** animations move the frame away from its anchor. The frame is left at its final state â€” you should call `frame:Hide()` in `onFinished`.
+- **Exit** animations move the frame away from its anchor. The frame is left at its final state — you should call `frame:Hide()` in `onFinished`.
 - **Attention** animations animate in place and automatically return to the original state.
 - The `onFinished` callback receives the frame as its argument.
 
@@ -76,7 +76,7 @@ Stops any active animation on the frame and **restores** it to its pre-animation
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `frame` | `Frame` | âœ… | The frame to stop animating |
+| `frame` | `Frame` | ✅ | The frame to stop animating |
 
 ### Behavior
 
@@ -105,9 +105,9 @@ Updates the base anchor offsets of a frame that is currently animating. Use this
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `frame` | `Frame` | âœ… | The frame being animated |
-| `x` | `number` | âœ… | New base X offset |
-| `y` | `number` | âœ… | New base Y offset |
+| `frame` | `Frame` | ✅ | The frame being animated |
+| `x` | `number` | ✅ | New base X offset |
+| `y` | `number` | ✅ | New base Y offset |
 
 ### Example
 
@@ -121,7 +121,7 @@ LibAnimate:UpdateAnchor(notificationFrame, 0, 200)
 ## IsAnimating
 
 ```lua
-LibAnimate:IsAnimating(frame) â†’ boolean
+LibAnimate:IsAnimating(frame) → boolean
 ```
 
 Checks whether a frame currently has an active animation.
@@ -130,7 +130,7 @@ Checks whether a frame currently has an active animation.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `frame` | `Frame` | âœ… | The frame to check |
+| `frame` | `Frame` | ✅ | The frame to check |
 
 ### Returns
 
@@ -149,7 +149,7 @@ end
 ## GetAnimationInfo
 
 ```lua
-LibAnimate:GetAnimationInfo(name) â†’ AnimationDefinition | nil
+LibAnimate:GetAnimationInfo(name) → AnimationDefinition | nil
 ```
 
 Returns the full definition table for a registered animation, or `nil` if no animation with that name exists.
@@ -158,7 +158,7 @@ Returns the full definition table for a registered animation, or `nil` if no ani
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `name` | `string` | âœ… | The animation name to look up |
+| `name` | `string` | ✅ | The animation name to look up |
 
 ### Returns
 
@@ -187,14 +187,14 @@ end
 ## GetAnimationNames
 
 ```lua
-LibAnimate:GetAnimationNames() â†’ string[]
+LibAnimate:GetAnimationNames() → string[]
 ```
 
 Returns an alphabetically sorted list of all registered animation names.
 
 ### Returns
 
-A table of strings â€” all animation names currently registered.
+A table of strings — all animation names currently registered.
 
 ### Example
 
@@ -210,7 +210,7 @@ end
 ## GetEntranceAnimations
 
 ```lua
-LibAnimate:GetEntranceAnimations() â†’ string[]
+LibAnimate:GetEntranceAnimations() → string[]
 ```
 
 Returns an alphabetically sorted list of all animations with `type = "entrance"`.
@@ -220,7 +220,7 @@ Returns an alphabetically sorted list of all animations with `type = "entrance"`
 ## GetExitAnimations
 
 ```lua
-LibAnimate:GetExitAnimations() â†’ string[]
+LibAnimate:GetExitAnimations() → string[]
 ```
 
 Returns an alphabetically sorted list of all animations with `type = "exit"`.
@@ -230,7 +230,7 @@ Returns an alphabetically sorted list of all animations with `type = "exit"`.
 ## GetAttentionAnimations
 
 ```lua
-LibAnimate:GetAttentionAnimations() â†’ string[]
+LibAnimate:GetAttentionAnimations() → string[]
 ```
 
 Returns an alphabetically sorted list of all animations with `type = "attention"`.
@@ -259,8 +259,8 @@ Registers a custom animation that can then be played with `Animate()`.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `name` | `string` | âœ… | Unique name for the animation |
-| `definition` | `AnimationDefinition` | âœ… | The animation definition table |
+| `name` | `string` | ✅ | Unique name for the animation |
+| `definition` | `AnimationDefinition` | ✅ | The animation definition table |
 
 ### AnimationDefinition Structure
 
@@ -291,7 +291,7 @@ Registers a custom animation that can then be played with `Animate()`.
 - `name` must be a non-empty string
 - `type` must be `"entrance"`, `"exit"`, or `"attention"`
 - Must have at least 2 keyframes
-- Keyframes must be sorted by ascending `progress` (0.0 â†’ 1.0)
+- Keyframes must be sorted by ascending `progress` (0.0 → 1.0)
 - Overwrites any existing animation with the same name
 
 ### Errors

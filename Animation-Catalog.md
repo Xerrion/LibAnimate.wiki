@@ -1,4 +1,4 @@
-﻿# Animation Catalog
+# Animation Catalog
 
 LibAnimate includes **77 built-in animations** organized into 8 categories. All animations are inspired by [animate.css](https://animate.style/).
 
@@ -60,7 +60,7 @@ Bouncing animations feature characteristic bounce effects on arrival or departur
 
 | Animation | Duration | Distance | Description |
 |-----------|----------|----------|-------------|
-| `bounceIn` | 0.75s | â€” | Bounces in from scale 0 (no translation) |
+| `bounceIn` | 0.75s | — | Bounces in from scale 0 (no translation) |
 | `bounceInDown` | 1.0s | 300px | Bounces in from above |
 | `bounceInUp` | 1.0s | 300px | Bounces in from below |
 | `bounceInLeft` | 1.0s | 300px | Bounces in from the left |
@@ -70,7 +70,7 @@ Bouncing animations feature characteristic bounce effects on arrival or departur
 
 | Animation | Duration | Distance | Description |
 |-----------|----------|----------|-------------|
-| `bounceOut` | 0.75s | â€” | Bounces out to scale 0 (no translation) |
+| `bounceOut` | 0.75s | — | Bounces out to scale 0 (no translation) |
 | `bounceOutDown` | 1.0s | 300px | Bounces out downward |
 | `bounceOutUp` | 1.0s | 300px | Bounces out upward |
 | `bounceOutLeft` | 1.0s | 300px | Bounces out to the left |
@@ -86,7 +86,7 @@ Simple opacity transitions, optionally combined with directional movement. "Big"
 
 | Animation | Duration | Distance | Description |
 |-----------|----------|----------|-------------|
-| `fadeIn` | 0.4s | â€” | Simple fade in |
+| `fadeIn` | 0.4s | — | Simple fade in |
 | `fadeInDown` | 0.4s | 300px | Fade in from above |
 | `fadeInDownBig` | 0.4s | 600px | Fade in from far above |
 | `fadeInUp` | 0.4s | 300px | Fade in from below |
@@ -104,7 +104,7 @@ Simple opacity transitions, optionally combined with directional movement. "Big"
 
 | Animation | Duration | Distance | Description |
 |-----------|----------|----------|-------------|
-| `fadeOut` | 0.4s | â€” | Simple fade out |
+| `fadeOut` | 0.4s | — | Simple fade out |
 | `fadeOutDown` | 0.4s | 300px | Fade out downward |
 | `fadeOutDownBig` | 0.4s | 600px | Fade out far downward |
 | `fadeOutUp` | 0.4s | 300px | Fade out upward |
@@ -152,7 +152,7 @@ Scale-based animations, optionally combined with directional movement.
 
 | Animation | Duration | Distance | Description |
 |-----------|----------|----------|-------------|
-| `zoomIn` | 0.4s | â€” | Zooms in from scale 0 |
+| `zoomIn` | 0.4s | — | Zooms in from scale 0 |
 | `zoomInDown` | 0.6s | 300px | Zooms in from above |
 | `zoomInUp` | 0.6s | 300px | Zooms in from below |
 | `zoomInLeft` | 0.6s | 300px | Zooms in from the left |
@@ -162,7 +162,7 @@ Scale-based animations, optionally combined with directional movement.
 
 | Animation | Duration | Distance | Description |
 |-----------|----------|----------|-------------|
-| `zoomOut` | 0.4s | â€” | Zooms out to scale 0 |
+| `zoomOut` | 0.4s | — | Zooms out to scale 0 |
 | `zoomOutDown` | 0.6s | 300px | Zooms out downward |
 | `zoomOutUp` | 0.6s | 300px | Zooms out upward |
 | `zoomOutLeft` | 0.6s | 300px | Zooms out to the left |
@@ -197,14 +197,14 @@ Smooth repositioning animations. These move a frame by `distance` pixels in a di
 
 | Category | Entrances | Exits | Attention | Total |
 |----------|-----------|-------|-----------|-------|
-| Attention Seekers | â€” | â€” | 10 | 10 |
-| Back | 4 | 4 | â€” | 8 |
-| Bouncing | 5 | 5 | â€” | 10 |
-| Fading | 13 | 13 | â€” | 26 |
-| Sliding | 4 | 4 | â€” | 8 |
-| Zooming | 5 | 5 | â€” | 10 |
-| Specials | 1 | â€” | â€” | 1 |
-| Utility | â€” | â€” | â€” | 4 |
+| Attention Seekers | — | — | 10 | 10 |
+| Back | 4 | 4 | — | 8 |
+| Bouncing | 5 | 5 | — | 10 |
+| Fading | 13 | 13 | — | 26 |
+| Sliding | 4 | 4 | — | 8 |
+| Zooming | 5 | 5 | — | 10 |
+| Specials | 1 | — | — | 1 |
+| Utility | — | — | — | 4 |
 | **Total** | **32** | **31** | **10** | **77** |
 
 ---
