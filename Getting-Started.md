@@ -113,6 +113,61 @@ LibAnimate has three animation types:
 | **Exit** | Animates a frame out of view (frame left at final state) | `fadeOut`, `slideOutDown`, `zoomOut` |
 | **Attention** | Animates in place, returns to original state | `bounce`, `pulse`, `heartBeat` |
 
+### Delay and Repeat
+
+Animations support a `delay` before starting and a `repeatCount` for looping:
+
+```lua
+-- Wait 1 second, then pulse 3 times
+LibAnimate:Animate(frame, "pulse", {
+    delay = 1.0,
+    repeatCount = 3,
+})
+
+-- Loop infinitely until stopped
+LibAnimate:Animate(frame, "heartBeat", { repeatCount = 0 })
+-- Later: LibAnimate:Stop(frame)
+```
+
+- `delay` only applies before the first play, not between repeats
+- `repeatCount = 0` loops infinitely — use `Stop()` to end it
+- `onFinished` fires only after the final repeat
+
+### Animation Queues
+
+Chain multiple animations in sequence using `Queue()`:
+
+```lua
+LibAnimate:Queue(frame, {
+    { name = "fadeInUp", duration = 0.4, distance = 200 },
+    {
+        name = "pulse",
+        delay = 0.5,
+        repeatCount = 2,
+        onFinished = function(f)
+            print("Attention phase done")
+        end,
+    },
+    {
+        name = "fadeOutDown",
+        delay = 3.0,
+        duration = 0.4,
+        distance = 200,
+        onFinished = function(f)
+            f:Hide()
+        end,
+    },
+}, {
+    onFinished = function(f)
+        print("Entire sequence complete")
+    end,
+})
+```
+
+- Each entry can have its own `duration`, `distance`, `delay`, `repeatCount`, and `onFinished`
+- The sequence-level `onFinished` fires after the last step
+- Use `ClearQueue(frame)` to cancel everything
+
 ### The Distance Parameter
 
 Many animations use `distance` to control how far the frame travels (in pixels). This applies to `translateX` and `translateY` properties in keyframes.

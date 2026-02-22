@@ -7,6 +7,9 @@
 - **77 built-in animations** — Attention seekers, bouncing, fading, sliding, zooming, back, specials, and utility animations
 - **Keyframe-driven** — Define animations as keyframe lists with property values at progress points
 - **Per-segment easing** — Named presets (quadratic, cubic, back) plus full cubic-bezier via Newton-Raphson solver
+- **Animation delay** — Start animations after a configurable delay
+- **Repeat & loop** — Play animations multiple times or loop infinitely
+- **Animation queues** — Chain animations in sequence with per-step callbacks
 - **Extensible** — Register your own custom animations via `RegisterAnimation`
 - **Lightweight** — Single shared driver frame, no per-animation frame overhead
 - **Multi-version** — Supports Retail, TBC Anniversary, and MoP Classic
@@ -40,6 +43,19 @@ LibAnimate:Animate(myFrame, "heartBeat")
 
 -- Stop and restore
 LibAnimate:Stop(myFrame)
+
+-- Delay + repeat
+LibAnimate:Animate(myFrame, "pulse", {
+    delay = 0.5,
+    repeatCount = 3,
+})
+
+-- Animation queue (notification toast)
+LibAnimate:Queue(myFrame, {
+    { name = "fadeInUp", duration = 0.4, distance = 200 },
+    { name = "fadeOutDown", delay = 3.0, duration = 0.4, distance = 200,
+      onFinished = function(f) f:Hide() end },
+})
 ```
 
 ## 📦 Supported Properties
