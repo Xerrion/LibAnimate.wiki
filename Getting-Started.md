@@ -23,11 +23,11 @@ LibAnimate requires **[LibStub](https://www.curseforge.com/wow/addons/libstub)**
 
 ## Supported WoW Versions
 
-| Version | Interface Number |
-|---------|-----------------|
-| Retail | 110207 |
+| Version | Interface Numbers |
+|---------|-------------------|
+| Retail | 110207, 120001, 120000 |
 | TBC Anniversary | 20505 |
-| MoP Classic | 50503 |
+| MoP Classic | 50502, 50503 |
 
 ## Your First Animation
 
@@ -101,6 +101,28 @@ if LibAnimate:IsAnimating(frame) then
 end
 ```
 
+### 8. Pause and Resume
+
+```lua
+-- Pause a queue mid-animation
+LibAnimate:PauseQueue(frame)
+
+-- Check if paused
+if LibAnimate:IsPaused(frame) then
+    print("Animation is paused")
+end
+
+-- Resume from where it left off
+LibAnimate:ResumeQueue(frame)
+```
+
+### 9. Slide Anchor During Animation
+
+```lua
+-- Smoothly reposition a frame while its animation continues
+LibAnimate:SlideAnchor(frame, 0, 200, 0.3)
+```
+
 ## Key Concepts
 
 ### Animation Types
@@ -130,7 +152,7 @@ LibAnimate:Animate(frame, "heartBeat", { repeatCount = 0 })
 ```
 
 - `delay` only applies before the first play, not between repeats
-- `repeatCount = 0` loops infinitely — use `Stop()` to end it
+- `repeatCount = 0` loops infinitely - use `Stop()` to end it
 - `onFinished` fires only after the final repeat
 
 ### Animation Queues
@@ -167,6 +189,8 @@ LibAnimate:Queue(frame, {
 - Each entry can have its own `duration`, `distance`, `delay`, `repeatCount`, and `onFinished`
 - The sequence-level `onFinished` fires after the last step
 - Use `ClearQueue(frame)` to cancel everything
+- Set `loop = true` in the options to repeat the entire sequence continuously
+- Use `PauseQueue()` and `ResumeQueue()` to freeze and resume a queue
 
 ### The Distance Parameter
 
@@ -184,9 +208,92 @@ If not specified, the animation's `defaultDistance` is used (typically 300 pixel
 - LibAnimate stores the anchor on animation start and restores it on `Stop()`
 - Use `UpdateAnchor()` to reposition a frame during an active animation
 
+### Pause and Resume
+
+You can freeze an animation or queue mid-progress and resume it later:
+
+```lua
+-- Pause on mouse enter, resume on leave
+frame:SetScript("OnEnter", function(self)
+    LibAnimate:PauseQueue(self)
+end)
+
+frame:SetScript("OnLeave", function(self)
+    LibAnimate:ResumeQueue(self)
+end)
+
+-- Check pause state
+if LibAnimate:IsPaused(frame) then
+    print("Currently paused")
+end
+```
+
+- `PauseQueue()` freezes both the animation and any active `SlideAnchor` transition
+- `ResumeQueue()` resumes from the exact point where it was paused
+- If the frame is not animating or not paused, these are no-ops
+
+### Queue Looping
+
+Set `loop = true` in queue options to restart the sequence from the beginning after the last entry finishes:
+
+```lua
+-- Continuous idle animation
+LibAnimate:Queue(frame, {
+    { name = "pulse", duration = 2.0 },
+    { name = "heartBeat", duration = 1.3 },
+}, {
+    loop = true,
+})
+
+-- Stop the loop
+LibAnimate:ClearQueue(frame)
+```
+
+- The sequence-level `onFinished` is **not** called while looping
+- Use `ClearQueue()` or `Stop()` to end a looping queue
+
+### Dynamic Queue Management
+
+You can modify a running queue at runtime by inserting, removing, or skipping entries:
+
+```lua
+-- Check current position in the queue
+local current, total = LibAnimate:GetQueueInfo(frame)
+print("Playing entry " .. current .. " of " .. total)
+
+-- Insert a new step at the end
+LibAnimate:InsertQueueEntry(frame, { name = "tada", duration = 0.8 })
+
+-- Insert at a specific position
+LibAnimate:InsertQueueEntry(frame, { name = "pulse" }, 2)
+
+-- Remove an entry by index
+LibAnimate:RemoveQueueEntry(frame, 3)
+
+-- Skip directly to a specific entry
+LibAnimate:SkipToEntry(frame, 2)
+```
+
+- `InsertQueueEntry()` validates the animation name and throws if it does not exist
+- `RemoveQueueEntry()` adjusts the queue index automatically
+- `SkipToEntry()` does not fire `onFinished` callbacks for skipped entries
+
+### Smooth Anchor Sliding
+
+Use `SlideAnchor()` to smoothly reposition a frame's base anchor over a duration without interrupting its animation:
+
+```lua
+-- Slide a notification up over 0.3 seconds
+LibAnimate:SlideAnchor(notificationFrame, 0, 200, 0.3)
+```
+
+- If the frame is not animating, this falls back to `UpdateAnchor()` directly
+- If a slide is already in progress, it snaps to completion before the new slide starts
+- The slide respects pause state and continues across queue entry transitions
+
 ## Next Steps
 
-- **[API Reference](API-Reference)** — Full documentation for all methods
-- **[Animation Catalog](Animation-Catalog)** — Browse all 77 built-in animations
-- **[Custom Animations](Custom-Animations)** — Create your own animations
-- **[Easing Functions](Easing-Functions)** — Control animation timing curves
+- **[API Reference](API-Reference)** - Full documentation for all methods
+- **[Animation Catalog](Animation-Catalog)** - Browse all 77 built-in animations
+- **[Custom Animations](Custom-Animations)** - Create your own animations
+- **[Easing Functions](Easing-Functions)** - Control animation timing curves

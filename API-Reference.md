@@ -11,7 +11,7 @@ local LibAnimate = LibStub("LibAnimate")
 ## Animate
 
 ```lua
-LibAnimate:Animate(frame, animationName, options?) → boolean
+LibAnimate:Animate(frame, animationName, options?) -> boolean
 ```
 
 Plays a registered animation on a frame.
@@ -42,7 +42,7 @@ Plays a registered animation on a frame.
 
 - If the frame is already animating, the current animation is **stopped and restored** before the new one starts.
 - **Entrance** animations move the frame from an offset to its current anchor position.
-- **Exit** animations move the frame away from its anchor. The frame is left at its final state — you should call `frame:Hide()` in `onFinished`.
+- **Exit** animations move the frame away from its anchor. The frame is left at its final state - you should call `frame:Hide()` in `onFinished`.
 - **Attention** animations animate in place and automatically return to the original state.
 - If `delay` is set, the frame remains in its pre-animation state for the specified duration before the animation begins.
 - If `repeatCount` is greater than 1, the animation replays automatically. Use `0` for infinite looping. The delay only applies before the first play, not between repeats.
@@ -144,7 +144,7 @@ LibAnimate:UpdateAnchor(notificationFrame, 0, 200)
 ## IsAnimating
 
 ```lua
-LibAnimate:IsAnimating(frame) → boolean
+LibAnimate:IsAnimating(frame) -> boolean
 ```
 
 Checks whether a frame currently has an active animation.
@@ -189,7 +189,7 @@ Queues a sequence of animations to play one after another on a frame. Each entry
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `name` | `string` | — | Animation name (required) |
+| `name` | `string` | - | Animation name (required) |
 | `duration` | `number` | Animation default | Duration override in seconds |
 | `distance` | `number` | Animation default | Distance override in pixels |
 | `delay` | `number` | `0` | Delay before this step starts |
@@ -201,15 +201,18 @@ Queues a sequence of animations to play one after another on a frame. Each entry
 | Field | Type | Description |
 |-------|------|-------------|
 | `onFinished` | `function(frame)` | Called when the entire sequence completes |
+| `loop` | `boolean` | When `true`, the queue restarts from the first entry after the last entry finishes |
 
 ### Behavior
 
-- All animation names are validated upfront — an error is thrown immediately if any entry has an invalid name.
+- All animation names are validated upfront - an error is thrown immediately if any entry has an invalid name.
 - Any existing animation or queue on the frame is stopped before the new queue starts.
 - Per-step `onFinished` callbacks fire before the next step begins.
 - The sequence-level `onFinished` fires after the last step completes.
 - Calling `Animate()` directly on a queued frame clears the queue.
 - Calling `Stop()` on a queued frame clears the queue and restores the frame.
+- When `loop` is `true`, the queue automatically restarts from entry 1 after the last entry completes. The sequence-level `onFinished` is **not** called while looping.
+- Use `ClearQueue()` or `Stop()` to end a looping queue.
 
 ### Example: Notification Toast
 
@@ -243,6 +246,21 @@ LibAnimate:Queue(notificationFrame, {
 })
 ```
 
+### Example: Looping Queue
+
+```lua
+-- Looping idle animation
+LibAnimate:Queue(idleFrame, {
+    { name = "pulse", duration = 2.0 },
+    { name = "heartBeat", duration = 1.3 },
+}, {
+    loop = true,
+})
+
+-- Later: stop the loop
+LibAnimate:ClearQueue(idleFrame)
+```
+
 ---
 
 ## ClearQueue
@@ -270,7 +288,7 @@ LibAnimate:ClearQueue(notificationFrame)
 ## IsQueued
 
 ```lua
-LibAnimate:IsQueued(frame) → boolean
+LibAnimate:IsQueued(frame) -> boolean
 ```
 
 Returns whether a frame has an active animation queue.
@@ -287,10 +305,292 @@ Returns whether a frame has an active animation queue.
 
 ---
 
+## PauseQueue
+
+```lua
+LibAnimate:PauseQueue(frame)
+```
+
+Pauses the currently playing animation on a queued frame, freezing it at its current progress. Any active `SlideAnchor` transition is also paused.
+
+### Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `frame` | `Frame` | ✅ | The frame to pause |
+
+### Behavior
+
+- The animation freezes mid-progress and can be resumed with `ResumeQueue()`.
+- If the frame is not animating or is already paused, this is a no-op.
+- Any active `SlideAnchor` transition on the frame is also frozen.
+
+### Example
+
+```lua
+-- Pause a notification while the user hovers over it
+frame:SetScript("OnEnter", function(self)
+    LibAnimate:PauseQueue(self)
+end)
+```
+
+---
+
+## ResumeQueue
+
+```lua
+LibAnimate:ResumeQueue(frame)
+```
+
+Resumes a previously paused animation from exactly where it left off. Any paused `SlideAnchor` transition also resumes.
+
+### Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `frame` | `Frame` | ✅ | The frame to resume |
+
+### Behavior
+
+- The animation continues from the exact progress point where it was paused.
+- If the frame is not paused, this is a no-op.
+- Any paused `SlideAnchor` transition also resumes.
+
+### Example
+
+```lua
+frame:SetScript("OnLeave", function(self)
+    LibAnimate:ResumeQueue(self)
+end)
+```
+
+---
+
+## IsPaused
+
+```lua
+LibAnimate:IsPaused(frame) -> boolean
+```
+
+Checks whether a frame's animation is currently paused.
+
+### Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `frame` | `Frame` | ✅ | The frame to check |
+
+### Returns
+
+`true` if the frame has an active animation that is currently paused, `false` otherwise.
+
+### Example
+
+```lua
+if LibAnimate:IsPaused(myFrame) then
+    LibAnimate:ResumeQueue(myFrame)
+else
+    LibAnimate:PauseQueue(myFrame)
+end
+```
+
+---
+
+## SlideAnchor
+
+```lua
+LibAnimate:SlideAnchor(frame, newX, newY, duration)
+```
+
+Smoothly interpolates the frame's base anchor position over a duration without interrupting the current animation. Useful for repositioning frames (e.g., notifications shifting in a stack) while their entrance/exit animations continue playing.
+
+### Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `frame` | `Frame` | ✅ | The frame being animated |
+| `newX` | `number` | ✅ | Target base X offset |
+| `newY` | `number` | ✅ | Target base Y offset |
+| `duration` | `number` | ✅ | Slide duration in seconds |
+
+### Behavior
+
+- If the frame is not currently animating, this falls back to a direct `UpdateAnchor()` call instead.
+- If a slide is already in progress, the current slide snaps to its target before the new slide begins.
+- The slide respects pause state: while paused, the slide does not advance.
+- The slide runs independently of the animation and continues across queue entry transitions.
+
+### Example
+
+```lua
+-- Smoothly reposition a notification upward over 0.3 seconds
+LibAnimate:SlideAnchor(notificationFrame, 0, 200, 0.3)
+
+-- Chain: animate in, then slide to a new position
+LibAnimate:Animate(frame, "fadeInRight", {
+    duration = 0.4,
+    distance = 300,
+    onFinished = function(f)
+        LibAnimate:SlideAnchor(f, 0, 100, 0.5)
+    end,
+})
+```
+
+---
+
+## GetQueueInfo
+
+```lua
+LibAnimate:GetQueueInfo(frame) -> number | nil, number | nil
+```
+
+Returns the current position and total size of a frame's animation queue.
+
+### Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `frame` | `Frame` | ✅ | The frame to query |
+
+### Returns
+
+- `currentIndex` (`number | nil`) - The 1-based index of the currently playing entry, or `nil` if no queue is active.
+- `totalEntries` (`number | nil`) - The total number of entries in the queue, or `nil` if no queue is active.
+
+### Example
+
+```lua
+local current, total = LibAnimate:GetQueueInfo(myFrame)
+if current then
+    print("Playing entry " .. current .. " of " .. total)
+end
+```
+
+---
+
+## SkipToEntry
+
+```lua
+LibAnimate:SkipToEntry(frame, index)
+```
+
+Jumps directly to a specific entry in the animation queue, skipping all intermediate steps.
+
+### Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `frame` | `Frame` | ✅ | The frame with an active queue |
+| `index` | `number` | ✅ | The 1-based index of the target entry |
+
+### Behavior
+
+- The current animation is stopped and the target entry begins immediately.
+- All skipped entries' `onFinished` callbacks are **not** fired.
+- If the frame has no active queue or the index is out of range, this is a silent no-op.
+
+### Example
+
+```lua
+-- Skip directly to the exit animation (entry 3)
+LibAnimate:SkipToEntry(myFrame, 3)
+
+-- Skip to the last entry
+local _, total = LibAnimate:GetQueueInfo(myFrame)
+if total then
+    LibAnimate:SkipToEntry(myFrame, total)
+end
+```
+
+---
+
+## RemoveQueueEntry
+
+```lua
+LibAnimate:RemoveQueueEntry(frame, index)
+```
+
+Removes a specific entry from the animation queue by its 1-based index.
+
+### Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `frame` | `Frame` | ✅ | The frame with an active queue |
+| `index` | `number` | ✅ | The 1-based index of the entry to remove |
+
+### Behavior
+
+- **Before current entry:** The entry is removed and the queue index is decremented to keep the current animation unaffected.
+- **At current entry:** The current animation is stopped and the next entry begins immediately.
+- **After current entry:** The entry is simply removed from the queue.
+- If the frame has no active queue or the index is out of range, this is a silent no-op.
+
+### Example
+
+```lua
+-- Remove the delay step from a notification queue
+local current, total = LibAnimate:GetQueueInfo(myFrame)
+if total and total >= 2 then
+    LibAnimate:RemoveQueueEntry(myFrame, 2)
+end
+```
+
+---
+
+## InsertQueueEntry
+
+```lua
+LibAnimate:InsertQueueEntry(frame, entry, index?)
+```
+
+Inserts a new entry into an active animation queue at the specified position.
+
+### Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `frame` | `Frame` | ✅ | The frame with an active queue |
+| `entry` | `QueueEntry` | ✅ | The queue entry to insert |
+| `index` | `number` | ❌ | 1-based insertion position (appends to end if omitted) |
+
+### Behavior
+
+- The `entry.name` is validated against registered animations. An error is thrown if the animation does not exist.
+- If `index` is omitted or beyond the queue length, the entry is appended to the end.
+- If inserting before or at the currently playing entry, the queue index is incremented so the current animation continues uninterrupted.
+- Entries inserted before the current index will not be played (they have already been passed).
+- Works on both running and paused queues.
+
+### Errors
+
+- Throws if `frame` is nil
+- Throws if the frame has no active queue
+- Throws if `entry` is not a valid table
+- Throws if `entry.name` is not a registered animation
+
+### Example
+
+```lua
+-- Append a pulse to the end of the queue
+LibAnimate:InsertQueueEntry(myFrame, {
+    name = "pulse",
+    repeatCount = 2,
+})
+
+-- Insert an attention seeker before the exit animation
+LibAnimate:InsertQueueEntry(myFrame, {
+    name = "tada",
+    duration = 0.8,
+}, 2)
+```
+
+---
+
 ## GetAnimationInfo
 
 ```lua
-LibAnimate:GetAnimationInfo(name) → AnimationDefinition | nil
+LibAnimate:GetAnimationInfo(name) -> AnimationDefinition | nil
 ```
 
 Returns the full definition table for a registered animation, or `nil` if no animation with that name exists.
@@ -328,14 +628,14 @@ end
 ## GetAnimationNames
 
 ```lua
-LibAnimate:GetAnimationNames() → string[]
+LibAnimate:GetAnimationNames() -> string[]
 ```
 
 Returns an alphabetically sorted list of all registered animation names.
 
 ### Returns
 
-A table of strings — all animation names currently registered.
+A table of strings - all animation names currently registered.
 
 ### Example
 
@@ -351,7 +651,7 @@ end
 ## GetEntranceAnimations
 
 ```lua
-LibAnimate:GetEntranceAnimations() → string[]
+LibAnimate:GetEntranceAnimations() -> string[]
 ```
 
 Returns an alphabetically sorted list of all animations with `type = "entrance"`.
@@ -361,7 +661,7 @@ Returns an alphabetically sorted list of all animations with `type = "entrance"`
 ## GetExitAnimations
 
 ```lua
-LibAnimate:GetExitAnimations() → string[]
+LibAnimate:GetExitAnimations() -> string[]
 ```
 
 Returns an alphabetically sorted list of all animations with `type = "exit"`.
@@ -371,7 +671,7 @@ Returns an alphabetically sorted list of all animations with `type = "exit"`.
 ## GetAttentionAnimations
 
 ```lua
-LibAnimate:GetAttentionAnimations() → string[]
+LibAnimate:GetAttentionAnimations() -> string[]
 ```
 
 Returns an alphabetically sorted list of all animations with `type = "attention"`.
@@ -432,7 +732,7 @@ Registers a custom animation that can then be played with `Animate()`.
 - `name` must be a non-empty string
 - `type` must be `"entrance"`, `"exit"`, or `"attention"`
 - Must have at least 2 keyframes
-- Keyframes must be sorted by ascending `progress` (0.0 → 1.0)
+- Keyframes must be sorted by ascending `progress` (0.0 to 1.0)
 - Overwrites any existing animation with the same name
 
 ### Errors
@@ -493,6 +793,7 @@ LibAnimate:Animate(myFrame, "myCustomFade")
 ```lua
 ---@class QueueOpts
 ---@field onFinished fun(frame: Frame)?  Sequence completion callback
+---@field loop boolean?                  Restart queue from beginning after last entry
 ```
 
 ### AnimationDefinition

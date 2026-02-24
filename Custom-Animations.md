@@ -24,7 +24,7 @@ Each keyframe is a table with a required `progress` field and optional property 
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `progress` | `number` | — | **Required.** Time point from `0.0` (start) to `1.0` (end) |
+| `progress` | `number` | - | **Required.** Time point from `0.0` (start) to `1.0` (end) |
 | `translateX` | `number` | `0` | Horizontal offset as a fraction of `distance` |
 | `translateY` | `number` | `0` | Vertical offset as a fraction of `distance` |
 | `scale` | `number` | `1.0` | Uniform scale factor (minimum `0.001`) |
@@ -59,8 +59,8 @@ The `easing` field on a keyframe controls the interpolation for the **segment st
 
 ```lua
 keyframes = {
-    { progress = 0.0, alpha = 0, easing = "easeOutCubic" },  -- segment 0→0.5 uses easeOutCubic
-    { progress = 0.5, alpha = 0.8, easing = "easeInQuad" },  -- segment 0.5→1.0 uses easeInQuad
+    { progress = 0.0, alpha = 0, easing = "easeOutCubic" },  -- segment 0 to 0.5 uses easeOutCubic
+    { progress = 0.5, alpha = 0.8, easing = "easeInQuad" },  -- segment 0.5 to 1.0 uses easeInQuad
     { progress = 1.0, alpha = 1.0 },                          -- no segment after this
 }
 ```
@@ -178,15 +178,15 @@ LibAnimate:RegisterAnimation("dramaticEntry", {
 
 ## Tips
 
-1. **Start simple** — Begin with 2 keyframes, then add intermediate ones for complexity
-2. **Use easing** — Per-segment easing makes animations feel natural
-3. **Test with different distances** — Your `translateX`/`translateY` values scale with distance
-4. **Attention seekers must loop back** — Ensure `progress = 1.0` returns all properties to their defaults (scale=1, alpha=1, translate=0)
-5. **Scale minimum** — Scale is clamped to `0.001` to prevent WoW engine errors
-6. **Overwriting** — Registering with an existing name silently overwrites the old animation
+1. **Start simple** - Begin with 2 keyframes, then add intermediate ones for complexity
+2. **Use easing** - Per-segment easing makes animations feel natural
+3. **Test with different distances** - Your `translateX`/`translateY` values scale with distance
+4. **Attention seekers must loop back** - Ensure `progress = 1.0` returns all properties to their defaults (scale=1, alpha=1, translate=0)
+5. **Scale minimum** - Scale is clamped to `0.001` to prevent WoW engine errors
+6. **Overwriting** - Registering with an existing name silently overwrites the old animation
 
 ## See Also
 
-- **[API Reference](API-Reference)** — Full `RegisterAnimation` API docs
-- **[Easing Functions](Easing-Functions)** — Available easing presets and custom curves
-- **[Animation Catalog](Animation-Catalog)** — Study built-in animations for inspiration
+- **[API Reference](API-Reference)** - Full `RegisterAnimation` API docs
+- **[Easing Functions](Easing-Functions)** - Available easing presets and custom curves
+- **[Animation Catalog](Animation-Catalog)** - Study built-in animations for inspiration

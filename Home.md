@@ -1,18 +1,22 @@
 # LibAnimate Wiki
 
-**LibAnimate** is a standalone, LibStub-based animation library for World of Warcraft addons. It provides **77 built-in keyframe-driven animations** inspired by [animate.css](https://animate.style/), powered by a single shared `OnUpdate` driver frame — completely bypassing WoW's buggy Animation/AnimationGroup system.
+**LibAnimate** is a standalone, LibStub-based animation library for World of Warcraft addons. It provides **77 built-in keyframe-driven animations** inspired by [animate.css](https://animate.style/), powered by a single shared `OnUpdate` driver frame - completely bypassing WoW's buggy Animation/AnimationGroup system.
 
 ## ✨ Features
 
-- **77 built-in animations** — Attention seekers, bouncing, fading, sliding, zooming, back, specials, and utility animations
-- **Keyframe-driven** — Define animations as keyframe lists with property values at progress points
-- **Per-segment easing** — Named presets (quadratic, cubic, back) plus full cubic-bezier via Newton-Raphson solver
-- **Animation delay** — Start animations after a configurable delay
-- **Repeat & loop** — Play animations multiple times or loop infinitely
-- **Animation queues** — Chain animations in sequence with per-step callbacks
-- **Extensible** — Register your own custom animations via `RegisterAnimation`
-- **Lightweight** — Single shared driver frame, no per-animation frame overhead
-- **Multi-version** — Supports Retail, TBC Anniversary, and MoP Classic
+- **77 built-in animations** - Attention seekers, bouncing, fading, sliding, zooming, back, specials, and utility animations
+- **Keyframe-driven** - Define animations as keyframe lists with property values at progress points
+- **Per-segment easing** - Named presets (quadratic, cubic, back) plus full cubic-bezier via Newton-Raphson solver
+- **Animation delay** - Start animations after a configurable delay
+- **Repeat and loop** - Play animations multiple times or loop infinitely
+- **Animation queues** - Chain animations in sequence with per-step callbacks
+- **Queue looping** - Loop entire animation sequences continuously
+- **Pause and resume** - Freeze and resume animations and queues mid-progress
+- **Dynamic queue management** - Insert, remove, and skip queue entries at runtime
+- **Smooth anchor sliding** - Reposition frames smoothly during active animations
+- **Extensible** - Register your own custom animations via `RegisterAnimation`
+- **Lightweight** - Single shared driver frame, no per-animation frame overhead
+- **Multi-version** - Supports Retail, TBC Anniversary, and MoP Classic
 
 ## 📖 Wiki Pages
 
@@ -50,12 +54,23 @@ LibAnimate:Animate(myFrame, "pulse", {
     repeatCount = 3,
 })
 
--- Animation queue (notification toast)
+-- Animation queue with looping
 LibAnimate:Queue(myFrame, {
-    { name = "fadeInUp", duration = 0.4, distance = 200 },
-    { name = "fadeOutDown", delay = 3.0, duration = 0.4, distance = 200,
-      onFinished = function(f) f:Hide() end },
-})
+    { name = "pulse", duration = 2.0 },
+    { name = "heartBeat", duration = 1.3 },
+}, { loop = true })
+
+-- Pause / resume
+LibAnimate:PauseQueue(myFrame)
+LibAnimate:ResumeQueue(myFrame)
+
+-- Dynamic queue management
+LibAnimate:InsertQueueEntry(myFrame, { name = "tada" })
+LibAnimate:RemoveQueueEntry(myFrame, 2)
+LibAnimate:SkipToEntry(myFrame, 1)
+
+-- Smooth anchor repositioning during animation
+LibAnimate:SlideAnchor(myFrame, 0, 200, 0.3)
 ```
 
 ## 📦 Supported Properties
@@ -67,7 +82,7 @@ LibAnimate animations can interpolate the following frame properties:
 | `translateX` | Horizontal offset (fraction of distance) | `0` |
 | `translateY` | Vertical offset (fraction of distance) | `0` |
 | `scale` | Uniform scale factor | `1.0` |
-| `alpha` | Opacity (0.0 – 1.0) | `1.0` |
+| `alpha` | Opacity (0.0 to 1.0) | `1.0` |
 
 > **Note:** WoW's coordinate system has positive Y pointing **up** (opposite of CSS). LibAnimate handles this automatically in its built-in animations.
 

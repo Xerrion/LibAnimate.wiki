@@ -19,16 +19,16 @@ Easing functions control the **rate of change** during an animation, making move
 
 ## How Easing Works
 
-Without easing, animations interpolate linearly — a frame moving 300 pixels over 1 second moves at a constant 300 pixels/second. Easing curves remap the time value to create acceleration and deceleration.
+Without easing, animations interpolate linearly - a frame moving 300 pixels over 1 second moves at a constant 300 pixels/second. Easing curves remap the time value to create acceleration and deceleration.
 
 ### The Math
 
 Given a time value `t` (0.0 to 1.0), an easing function returns a modified value:
 
 ```
-linear(0.5)      → 0.5    (halfway there at halftime)
-easeInQuad(0.5)  → 0.25   (only 25% there at halftime — slow start)
-easeOutQuad(0.5) → 0.75   (already 75% there at halftime — fast start)
+linear(0.5)      -> 0.5    (halfway there at halftime)
+easeInQuad(0.5)  -> 0.25   (only 25% there at halftime - slow start)
+easeOutQuad(0.5) -> 0.75   (already 75% there at halftime - fast start)
 ```
 
 ## Using Easing in Animations
@@ -39,8 +39,8 @@ Easing is specified on **keyframes** and applies to the segment **starting at th
 
 ```lua
 keyframes = {
-    { progress = 0.0, alpha = 0, easing = "easeOutCubic" },  -- 0→0.5: easeOutCubic
-    { progress = 0.5, alpha = 0.8, easing = "easeInQuad" },  -- 0.5→1.0: easeInQuad
+    { progress = 0.0, alpha = 0, easing = "easeOutCubic" },  -- 0 to 0.5: easeOutCubic
+    { progress = 0.5, alpha = 0.8, easing = "easeInQuad" },  -- 0.5 to 1.0: easeInQuad
     { progress = 1.0, alpha = 1.0 },                          -- last keyframe's easing is ignored
 }
 ```
@@ -103,7 +103,7 @@ Creates a springy, elastic feel. Uses an overshoot constant of `1.70158` (CSS st
 
 ## Custom Cubic-Bezier Curves
 
-For precise control, use a cubic-bezier specification — the same system used by CSS `cubic-bezier()`:
+For precise control, use a cubic-bezier specification - the same system used by CSS `cubic-bezier()`:
 
 ### Inline in Keyframes
 
@@ -182,14 +182,14 @@ This is primarily used internally but can be useful for debugging or custom inte
 
 ## Tips
 
-1. **Start with presets** — `easeOutCubic` and `easeOutQuad` are great defaults for entrances
-2. **Use `easeInX` for exits** — Acceleration at the start feels natural for departing elements
-3. **Back easings for playfulness** — `easeOutBack` gives a satisfying overshoot
-4. **Per-segment control** — Different easing per segment lets you craft complex motion profiles
-5. **Test with longer durations** — Easing differences are more visible at slower speeds
+1. **Start with presets** - `easeOutCubic` and `easeOutQuad` are great defaults for entrances
+2. **Use `easeInX` for exits** - Acceleration at the start feels natural for departing elements
+3. **Back easings for playfulness** - `easeOutBack` gives a satisfying overshoot
+4. **Per-segment control** - Different easing per segment lets you craft complex motion profiles
+5. **Test with longer durations** - Easing differences are more visible at slower speeds
 
 ## See Also
 
-- **[Custom Animations](Custom-Animations)** — Use easing in your own animation definitions
-- **[API Reference](API-Reference)** — Full method documentation
-- **[Animation Catalog](Animation-Catalog)** — See which built-in animations use which easings
+- **[Custom Animations](Custom-Animations)** - Use easing in your own animation definitions
+- **[API Reference](API-Reference)** - Full method documentation
+- **[Animation Catalog](Animation-Catalog)** - See which built-in animations use which easings
